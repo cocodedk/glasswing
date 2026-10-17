@@ -63,22 +63,21 @@
   // Pinch: two pointers set zoom from the ratio of their distance.
   const pointers = new Map();
   let pinch = null;
+  function pinchDist() {
+    const [a, b] = [...pointers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
   canvas.addEventListener("pointerdown", (e) => {
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), zoom: targetZoom };
-    }
+    if (pointers.size === 2) pinch = { dist: pinchDist(), zoom: targetZoom };
     used();
   });
   canvas.addEventListener("pointermove", (e) => {
     if (!pointers.has(e.pointerId)) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pinch && pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch.dist > 0) targetZoom = clampZoom(pinch.zoom * d / pinch.dist);
+    if (pinch && pointers.size === 2 && pinch.dist > 0) {
+      targetZoom = clampZoom(pinch.zoom * pinchDist() / pinch.dist);
     }
   });
   function endPointer(e) {

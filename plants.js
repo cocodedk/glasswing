@@ -1,10 +1,7 @@
 /* Plants: seeded garden flora drawn with Canvas 2D paths. */
 (function () {
   "use strict";
-  const TAU = Math.PI * 2;
-  const disc = (ctx, x, y, r, fill) => {
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill();
-  };
+  const { TAU, disc } = window.Util;
   const oval = (ctx, x, y, rx, ry, rot, fill) => {
     ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, TAU);
     ctx.fillStyle = fill; ctx.fill();
@@ -17,12 +14,12 @@
     ctx.strokeStyle = p.green; ctx.lineWidth = w; ctx.stroke();
   }
 
-  function leaf(ctx, p, x, y, size, angle, fill) {
+  function leaf(ctx, p, x, y, size, angle) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
     ctx.beginPath(); ctx.moveTo(0, 0);
     ctx.quadraticCurveTo(size * 0.55, -size * 0.5, size, 0);
     ctx.quadraticCurveTo(size * 0.5, size * 0.38, 0, 0);
-    ctx.fillStyle = fill || p.green; ctx.fill(); ctx.restore();
+    ctx.fillStyle = p.green; ctx.fill(); ctx.restore();
   }
 
   function drawGrass(ctx, p, t) {
@@ -161,5 +158,5 @@
     else drawTallGrass(ctx, p, t, zoom);
   }
 
-  window.Plants = { draw, disc };
+  window.Plants = { draw };
 })();

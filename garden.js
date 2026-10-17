@@ -1,20 +1,8 @@
 /* Garden: meadow plants, tall reeds around the flight corridor, bokeh. */
 (function () {
   "use strict";
-  const TAU = Math.PI * 2, HORIZON = 740, LEFT = -700, RIGHT = 2700;
-  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-  const disc = window.Plants.disc;
-
-  function rng(seed) {
-    let a = seed >>> 0;
-    return function () {
-      a = (a + 0x6d2b79f5) >>> 0;
-      let t = a;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
+  const { TAU, clamp, rng, visible, disc } = window.Util;
+  const HORIZON = 740, LEFT = -700, RIGHT = 2700;
 
   function create(seed) {
     const rand = rng(seed);
@@ -31,18 +19,25 @@
       });
     }
 
-    for (let i = 0; i < 60; i++) push("grass", LEFT + rand() * (RIGHT - LEFT), 745 + rand() * 380, 70 + rand() * 150, (rand() - 0.5) * 2, rand());
-    for (let i = 0; i < 13; i++) push("daisy", LEFT + rand() * (RIGHT - LEFT), 790 + rand() * 300, 170 + rand() * 130, (rand() - 0.5) * 0.5, rand());
-    for (let i = 0; i < 10; i++) push("poppy", LEFT + rand() * (RIGHT - LEFT), 800 + rand() * 290, 160 + rand() * 110, (rand() - 0.5) * 0.5, rand());
-    for (let i = 0; i < 12; i++) push("lavender", LEFT + rand() * (RIGHT - LEFT), 780 + rand() * 310, 200 + rand() * 130, (rand() - 0.5) * 0.35, rand());
+    // Scatter n plants: x in [x, x + w), y in [y, y + dy), height in [h, h + dh).
+    function scatter(n, type, x, w, y, dy, h, dh, lean) {
+      for (let i = 0; i < n; i++) {
+        push(type, x + rand() * w, y + rand() * dy, h + rand() * dh, (rand() - 0.5) * lean, rand());
+      }
+    }
+
+    scatter(60, "grass", LEFT, RIGHT - LEFT, 745, 380, 70, 150, 2);
+    scatter(13, "daisy", LEFT, RIGHT - LEFT, 790, 300, 170, 130, 0.5);
+    scatter(10, "poppy", LEFT, RIGHT - LEFT, 800, 290, 160, 110, 0.5);
+    scatter(12, "lavender", LEFT, RIGHT - LEFT, 780, 310, 200, 130, 0.35);
 
     // The corridor where the dragonfly flies: tall stems and seed heads keep
     // the background alive at maximum zoom.
-    for (let i = 0; i < 28; i++) push("tall", 370 + rand() * 1460, 820 + rand() * 190, 260 + rand() * 240, (rand() - 0.5) * 0.4, rand());
-    for (let i = 0; i < 20; i++) push("reed", 390 + rand() * 1440, 870 + rand() * 160, 340 + rand() * 260, (rand() - 0.5) * 0.35, rand());
-    for (let i = 0; i < 8; i++) push("lavender", 470 + rand() * 1340, 790 + rand() * 160, 250 + rand() * 150, (rand() - 0.5) * 0.3, rand());
-    for (let i = 0; i < 6; i++) push("daisy", 520 + rand() * 1220, 810 + rand() * 150, 260 + rand() * 90, (rand() - 0.5) * 0.3, rand());
-    for (let i = 0; i < 4; i++) push("poppy", 560 + rand() * 1140, 820 + rand() * 150, 250 + rand() * 90, (rand() - 0.5) * 0.3, rand());
+    scatter(28, "tall", 370, 1460, 820, 190, 260, 240, 0.4);
+    scatter(20, "reed", 390, 1440, 870, 160, 340, 260, 0.35);
+    scatter(8, "lavender", 470, 1340, 790, 160, 250, 150, 0.3);
+    scatter(6, "daisy", 520, 1220, 810, 150, 260, 90, 0.3);
+    scatter(4, "poppy", 560, 1140, 820, 150, 250, 90, 0.3);
     plants.sort((a, b) => a.y - b.y);
 
     for (let i = 0; i < 16; i++) fronds.push({
@@ -90,11 +85,6 @@
         m.grad.addColorStop(0.45, "rgba(255,246,200,0.12)");
         m.grad.addColorStop(1, "rgba(255,246,200,0)");
       }
-    }
-
-    function visible(view, x, y, padX, padY) {
-      return x > view.left - padX && x < view.right + padX &&
-             y > view.top - padY && y < view.bottom + padY;
     }
 
     function drawBokeh(ctx, view, t, front) {

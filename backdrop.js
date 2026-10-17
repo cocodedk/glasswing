@@ -1,7 +1,8 @@
 /* Backdrop: sky, light, distant trees and the hedge line. */
 (function () {
   "use strict";
-  const TAU = Math.PI * 2, HORIZON = 740;
+  const { TAU, visible } = window.Util;
+  const HORIZON = 740;
   const addStops = (g, stops) => stops.forEach((s) => g.addColorStop(s[0], s[1]));
 
   function create(rand) {
@@ -54,11 +55,6 @@
         t.leaf.addColorStop(0, `hsla(${t.hue + 6},${t.sat}%,${t.lit + 7}%,0.18)`);
         t.leaf.addColorStop(1, `hsla(${t.hue + 6},${t.sat}%,${t.lit + 7}%,0)`);
       }
-    }
-
-    function visible(view, x, y, padX, padY) {
-      return x > view.left - padX && x < view.right + padX &&
-             y > view.top - padY && y < view.bottom + padY;
     }
 
     function drawTrees(ctx, view) {

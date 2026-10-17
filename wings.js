@@ -5,18 +5,22 @@
 
   // Local wing space: u runs from the root (0) to the tip (L); v is positive
   // toward the trailing edge and negative toward the leading edge.
+  // The straight-ish leading edge from the root to the wing's upper corner.
+  function leadingEdge(ctx, L, W, broad) {
+    ctx.lineTo(L * (broad ? 0.82 : 0.86), -W * (broad ? 0.50 : 0.52));
+    ctx.quadraticCurveTo(L * (broad ? 0.97 : 0.99), -W * 0.34,
+      L * (broad ? 0.97 : 1), broad ? 0 : -W * 0.02);
+  }
+
   function path(ctx, L, W, broad) {
     ctx.beginPath(); ctx.moveTo(0, 0);
+    leadingEdge(ctx, L, W, broad);
     if (broad) {
       // Hindwing: broad rounded anal area close to the root.
-      ctx.lineTo(L * 0.82, -W * 0.50);
-      ctx.quadraticCurveTo(L * 0.97, -W * 0.34, L * 0.97, 0);
       ctx.bezierCurveTo(L * 0.90, W * 0.30, L * 0.64, W * 0.62, L * 0.36, W * 0.74);
       ctx.bezierCurveTo(L * 0.22, W * 0.94, L * 0.06, W * 0.72, 0, 0);
     } else {
       // Forewing: narrower, with a long straight leading edge.
-      ctx.lineTo(L * 0.86, -W * 0.52);
-      ctx.quadraticCurveTo(L * 0.99, -W * 0.34, L, -W * 0.02);
       ctx.bezierCurveTo(L * 0.84, W * 0.28, L * 0.46, W * 0.48, 0, 0);
     }
     ctx.closePath();
@@ -100,9 +104,7 @@
     ctx.strokeStyle = `rgba(36,40,28,${o.near ? 0.62 : 0.36})`;
     ctx.lineWidth = o.near ? 0.75 : 0.45;
     ctx.beginPath(); ctx.moveTo(0, 0);
-    ctx.lineTo(L * (broad ? 0.82 : 0.86), -W * (broad ? 0.50 : 0.52));
-    ctx.quadraticCurveTo(L * (broad ? 0.97 : 0.99), -W * 0.34,
-      L * (broad ? 0.97 : 1), broad ? 0 : -W * 0.02);
+    leadingEdge(ctx, L, W, broad);
     ctx.stroke();
 
     // Cross veins: short angled cells, denser as the camera moves in.

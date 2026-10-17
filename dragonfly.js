@@ -47,6 +47,14 @@
       ctx.restore();
     }
 
+    // Motion-blur ghosts trail the solid wing, each lagging further behind.
+    function drawWing(ctx, i, blur, time, zoom) {
+      for (let k = blur; k >= 1; k--) {
+        wing(ctx, wings[i], phase + wings[i].lead - k * 0.35, time, zoom, true);
+      }
+      wing(ctx, wings[i], phase + wings[i].lead, time, zoom, false);
+    }
+
     return {
       update(dt, speed) {
         const target = 46 + Math.min(28, speed * 0.05);
@@ -60,22 +68,12 @@
         ctx.scale(facing, 1);
         const blur = speed > 300 ? 4 : (speed > 90 || zoom > 2) ? 3 : 2;
 
-        for (let i = 0; i < 2; i++) {
-          for (let k = blur; k >= 1; k--) {
-            wing(ctx, wings[i], phase + wings[i].lead - k * 0.35, time, zoom, true);
-          }
-          wing(ctx, wings[i], phase + wings[i].lead, time, zoom, false);
-        }
+        for (let i = 0; i < 2; i++) drawWing(ctx, i, blur, time, zoom);
         window.Body.legs(ctx, time);
         window.Body.abdomen(ctx, time, speed, zoom);
         window.Body.thorax(ctx);
         window.Body.head(ctx, zoom);
-        for (let i = 2; i < 4; i++) {
-          for (let k = blur; k >= 1; k--) {
-            wing(ctx, wings[i], phase + wings[i].lead - k * 0.35, time, zoom, true);
-          }
-          wing(ctx, wings[i], phase + wings[i].lead, time, zoom, false);
-        }
+        for (let i = 2; i < 4; i++) drawWing(ctx, i, blur, time, zoom);
         ctx.restore();
       }
     };
