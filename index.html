@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glasswing — dragonfly in the garden</title>
+  <meta name="theme-color" content="#cfe4e8">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <canvas id="scene" role="img" aria-label="A dragonfly flying among tall garden reeds"></canvas>
+    <p class="hint">Scroll, pinch or use + / − to zoom in on the dragonfly</p>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+      <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+    </div>
+  </main>
+  <script src="plants.js"></script>
+  <script src="backdrop.js"></script>
+  <script src="garden.js"></script>
+  <script src="wings.js"></script>
+  <script src="body.js"></script>
+  <script src="dragonfly.js"></script>
+  <script src="flight.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
