@@ -73,7 +73,16 @@
         window.Body.legs(ctx, t, s);
         window.Body.abdomen(ctx, t, speed, s);
         window.Body.thorax(ctx, s);
-        window.Body.head(ctx, zoom, s);
+        // The head counter-tilts a little and its gaze drifts in flight.
+        const lim = (v) => Math.max(-1, Math.min(1, v));
+        window.Body.head(ctx, zoom, s, {
+          tilt: Math.max(-0.075, Math.min(0.075, -pitch * 0.18)) +
+                Math.sin(time * 0.8 + s.anim * 2) * 0.016,
+          gaze: {
+            x: Math.sin(time * 0.34 + s.anim * 1.7) * 0.55,
+            y: -0.14 + Math.cos(time * 0.27 + s.anim) * 0.26 + lim(pitch * 1.5) * 0.22
+          }
+        });
         for (let i = 2; i < 4; i++) drawWing(ctx, i, blur, time, zoom);
         ctx.restore();
       }
