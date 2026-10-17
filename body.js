@@ -4,6 +4,12 @@
   const { TAU, oval } = window.Util, SEG = 10;
   const FAR_EYE = [34.5, -8.5, 9.4, 9.4, 0.1], NEAR_EYE = [46, -6.5, 11.4, 10.4, 0.12];
 
+  // Start a fresh path through the points of an open polyline.
+  function polyline(ctx, pts) {
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  }
+
   function abdomen(ctx, time, speed, zoom) {
     const N = 40, top = [], bot = [], cyAt = [], hwAt = [];
     const sway = Math.sin(time * 1.8 + 0.4) * (0.5 + Math.min(1.4, speed * 0.002));
@@ -13,8 +19,7 @@
       const hw = 9.0 * Math.pow(1 - u, 0.4) + 1.9;
       top.push([x, cy - hw]); bot.push([x, cy + hw]); cyAt.push(cy); hwAt.push(hw);
     }
-    ctx.beginPath(); ctx.moveTo(top[0][0], top[0][1]);
-    for (let i = 1; i <= N; i++) ctx.lineTo(top[i][0], top[i][1]);
+    polyline(ctx, top);
     for (let i = N; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]);
     ctx.closePath();
 
@@ -47,8 +52,7 @@
       ctx.strokeStyle = "rgba(6,14,18,0.88)"; ctx.lineWidth = 1.7; ctx.stroke();
     }
     // Continuous black dorsal stripe, widening into those joint bands.
-    ctx.beginPath(); ctx.moveTo(top[0][0], top[0][1]);
-    for (let i = 1; i <= N; i++) ctx.lineTo(top[i][0], top[i][1]);
+    polyline(ctx, top);
     for (let i = N; i >= 0; i--) {
       const u = i / N, frac = (u * SEG) % 1;
       const d = Math.min(frac, 1 - frac);
@@ -57,8 +61,7 @@
       ctx.lineTo(top[i][0], top[i][1] + w);
     }
     ctx.closePath(); ctx.fillStyle = "rgba(5,12,15,0.92)"; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(bot[0][0], bot[0][1]);
-    for (let i = 1; i <= N; i++) ctx.lineTo(bot[i][0], bot[i][1]);
+    polyline(ctx, bot);
     ctx.strokeStyle = "rgba(8,58,80,0.34)"; ctx.lineWidth = 0.9; ctx.stroke();
     const tx = -150, ty = 5.4 + sway;
     ctx.beginPath();
