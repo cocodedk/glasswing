@@ -18,7 +18,7 @@
 
   const CHORD = proj(-1, 0, 0); // trailing edge, toward the abdomen
 
-  function create() {
+  function create(s) {
     // Two roots per side: fore on the mesothorax, hind on the metathorax.
     // The far pair sits a little higher and further back (parallax).
     const wings = [
@@ -27,12 +27,12 @@
       { x: 13.0, y: -14.5, L: 142, W: 21, z: 1, near: true, broad: false, lead: 0 },
       { x: -2.0, y: -16.2, L: 132, W: 29, z: 1, near: true, broad: true, lead: Math.PI / 2 }
     ];
-    let phase = 0, rate = 46;
+    let phase = s.wing.phase, rate = s.wing.rate;
 
     function wing(ctx, w, p, time, zoom, ghost) {
       // Steep stroke plane, with a full upstroke and a shallower downstroke.
-      const s = Math.sin(p);
-      const psi = (s > 0 ? 0.85 : 0.50) * s;
+      const sn = Math.sin(p);
+      const psi = (sn > 0 ? 0.85 : 0.50) * sn;
       const span = proj(0, Math.sin(psi), w.z * Math.cos(psi));
       const a = w.near ? 0.36 : 0.20;
       const shimmer = 0.9 + 0.1 * Math.sin(time * 26 + w.lead * 5);
@@ -42,7 +42,7 @@
         alpha: ghost ? a * 0.10 : a * shimmer,
         broad: w.broad, near: w.near, ghost,
         sheen: 0.5 + 0.5 * Math.sin(p + w.lead * 2.4),
-        detail: zoom > 1.6
+        detail: zoom > 1.6, pal: s.wings
       });
       ctx.restore();
     }
@@ -57,7 +57,7 @@
 
     return {
       update(dt, speed) {
-        const target = 46 + Math.min(28, speed * 0.05);
+        const target = s.wing.rate + Math.min(28, speed * 0.05);
         rate += (target - rate) * Math.min(1, dt * 6);
         phase = (phase + dt * rate) % (TAU * 1000);
       },
@@ -69,10 +69,11 @@
         const blur = speed > 300 ? 4 : (speed > 90 || zoom > 2) ? 3 : 2;
 
         for (let i = 0; i < 2; i++) drawWing(ctx, i, blur, time, zoom);
-        window.Body.legs(ctx, time);
-        window.Body.abdomen(ctx, time, speed);
-        window.Body.thorax(ctx);
-        window.Body.head(ctx, zoom);
+        const t = time + s.anim;
+        window.Body.legs(ctx, t, s);
+        window.Body.abdomen(ctx, t, speed, s);
+        window.Body.thorax(ctx, s);
+        window.Body.head(ctx, zoom, s);
         for (let i = 2; i < 4; i++) drawWing(ctx, i, blur, time, zoom);
         ctx.restore();
       }

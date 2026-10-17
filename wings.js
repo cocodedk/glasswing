@@ -53,7 +53,7 @@
   }
 
   function draw(ctx, L, W, o) {
-    const broad = !!o.broad, a = o.alpha, E = edgeOf(broad);
+    const broad = !!o.broad, a = o.alpha, E = edgeOf(broad), P = o.pal;
 
     if (o.ghost) {
       path(ctx, L, W, broad);
@@ -80,12 +80,21 @@
     path(ctx, L, W, broad);
     ctx.clip();
 
-    // Amber only at the extreme root.
-    const bg = ctx.createLinearGradient(0, 0, L * 0.09, 0);
-    bg.addColorStop(0, `rgba(206,156,74,${a * 0.42})`);
-    bg.addColorStop(1, "rgba(206,156,74,0)");
-    ctx.fillStyle = bg;
-    ctx.fillRect(-2, -W * 1.2, L * 0.10, W * 2.4);
+    // Amber at the extreme root (species-dependent).
+    if (P.rootAmber) {
+      const c = P.rootAmber, bg = ctx.createLinearGradient(0, 0, L * 0.09, 0);
+      bg.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${a * c[3]})`);
+      bg.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`);
+      ctx.fillStyle = bg;
+      ctx.fillRect(-2, -W * 1.2, L * 0.10, W * 2.4);
+    }
+    if (broad && P.hindAmber) {
+      const c = P.hindAmber, hg = ctx.createLinearGradient(0, 0, L * 0.055, 0);
+      hg.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${a * c[3]})`);
+      hg.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`);
+      ctx.fillStyle = hg;
+      ctx.fillRect(-2, -W * 1.2, L * 0.07, W * 2.4);
+    }
 
     // Very fine longitudinal veins, radiating from the root.
     ctx.strokeStyle = `rgba(40,45,32,${o.near ? 0.52 : 0.30})`;
@@ -143,8 +152,8 @@
     ctx.fillRect(-2, -W * 1.1, L * 1.05, W * 2.2);
     ctx.restore();
 
-    // Long, narrow yellow-brown pterostigma near each tip.
-    const u1 = 0.775, u2 = 0.895, thick = 1.45;
+    // Pterostigma near each tip, sized and coloured per species.
+    const u1 = P.stigmaSize[0], u2 = P.stigmaSize[1], thick = P.stigmaSize[2];
     ctx.beginPath();
     for (let i = 0; i <= 8; i++) {
       const p = leadPoint(u1 + (u2 - u1) * (i / 8), L, W, broad);
@@ -155,9 +164,9 @@
       ctx.lineTo(p[0], p[1] + thick);
     }
     ctx.closePath();
-    ctx.fillStyle = o.near ? "rgba(174,124,52,0.92)" : "rgba(168,126,58,0.55)";
+    ctx.fillStyle = o.near ? P.stigma[0] : P.stigma[1];
     ctx.fill();
-    ctx.strokeStyle = "rgba(68,50,22,0.55)";
+    ctx.strokeStyle = P.stigmaEdge;
     ctx.lineWidth = 0.35;
     ctx.stroke();
 

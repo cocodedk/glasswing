@@ -1,19 +1,23 @@
-/* Scene loop: the camera follows the dragonfly; zoom stays centred on it. */
+/* Scene loop: three dragonflies; zoom locks onto the one nearest the centre. */
 (function () {
   "use strict";
   const canvas = document.getElementById("scene");
   const ctx = canvas.getContext("2d");
   const garden = window.Garden.create(20261017);
-  const dragonfly = window.Dragonfly.create();
-  const flight = window.Flight.create(20261017);
+  const bugs = window.Species.list.map((species) => ({
+    species,
+    dragonfly: window.Dragonfly.create(species),
+    flight: window.Flight.create(species.flight.seed, species.flight)
+  }));
   const hint = document.querySelector(".hint");
+  const baseHint = hint.textContent;
 
   const MIN_ZOOM = 1, WORLD_HEIGHT = 1100;
   let maxZoom = 5;
   let width = 0, height = 0, dpr = 1;
   let zoom = 1, targetZoom = 1;
   let time = 0, last = performance.now();
-  let camX = null, camY = null, quiet = false;
+  let camX = 1100, camY = 520, focus = null, usedOnce = false;
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -22,7 +26,7 @@
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.touchAction = "none";
-    // Keep the whole insect in frame on narrow screens.
+    // Keep a whole insect in frame on narrow screens.
     maxZoom = Math.max(1, Math.min(5, (width * WORLD_HEIGHT) / (height * 290)));
     targetZoom = Math.min(targetZoom, maxZoom);
     zoom = Math.min(zoom, maxZoom);
@@ -31,14 +35,14 @@
   resize();
 
   const clampZoom = (z) => Math.max(MIN_ZOOM, Math.min(maxZoom, z));
-  function used() {
-    if (!quiet) { quiet = true; hint.classList.add("quiet"); }
-  }
+  function used() { usedOnce = true; }
   function zoomBy(f) { targetZoom = clampZoom(targetZoom * f); used(); }
 
-  // Deep link, e.g. index.html#zoom=6
+  // Deep link, e.g. index.html#zoom=6&focus=darter
   const link = /zoom=([\d.]+)/.exec(location.hash);
   if (link) { targetZoom = clampZoom(parseFloat(link[1]) || 1); zoom = targetZoom; }
+  const wanted = /focus=(\w+)/.exec(location.hash);
+  if (wanted) focus = bugs.find((b) => b.species.id === wanted[1]) || null;
 
   document.getElementById("zoom-in").addEventListener("click", () => zoomBy(1.4));
   document.getElementById("zoom-out").addEventListener("click", () => zoomBy(1 / 1.4));
@@ -87,6 +91,39 @@
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", endPointer);
 
+  // Body centre in world space, matching the camera framing below.
+  function centreOf(b) {
+    const f = b.flight.state;
+    return [f.x - 46 * f.facing * Math.cos(f.pitch), f.y - 46 * Math.sin(f.pitch) - 34];
+  }
+  function groupCentre() {
+    let x = 0, y = 0;
+    for (const b of bugs) { const c = centreOf(b); x += c[0]; y += c[1]; }
+    return [x / bugs.length, y / bugs.length];
+  }
+  function pickFocus() {
+    let best = bugs[0], bd = Infinity;
+    for (const b of bugs) {
+      const c = centreOf(b), dx = c[0] - camX, dy = c[1] - camY, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = b; }
+    }
+    return best;
+  }
+
+  let hintState = null;
+  function setHint(state) {
+    if (state === hintState) return;
+    hintState = state;
+    hint.classList.toggle("species", !!state);
+    if (state) {
+      hint.textContent = state;
+      hint.classList.remove("quiet");
+    } else {
+      hint.textContent = baseHint;
+      hint.classList.toggle("quiet", usedOnce);
+    }
+  }
+
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -95,16 +132,20 @@
     zoom += (targetZoom - zoom) * Math.min(1, dt * 9);
     if (Math.abs(targetZoom - zoom) < 0.0005) zoom = targetZoom;
 
-    flight.update(dt, time);
-    const f = flight.state;
-    const pitch = f.pitch, facing = f.facing;
+    for (const b of bugs) b.flight.update(dt, time);
 
-    // Centre the whole insect: abdomen behind, wing tips above.
-    const bodyX = f.x - 46 * facing * Math.cos(pitch);
-    const bodyY = f.y - 46 * Math.sin(pitch) - 34;
-    const tx = bodyX + f.vx * 0.05;
-    const ty = bodyY + f.vy * 0.04;
-    if (camX === null) { camX = tx; camY = ty; }
+    // Lock on when zoom begins; release only after zooming back out.
+    const wantZoom = targetZoom > 1.02;
+    if (wantZoom && !focus) focus = pickFocus();
+    if (!wantZoom && zoom < 1.02) focus = null;
+
+    let tx, ty;
+    if (focus) {
+      const c = centreOf(focus), f = focus.flight.state;
+      tx = c[0] + f.vx * 0.05; ty = c[1] + f.vy * 0.04;
+    } else {
+      const c = groupCentre(); tx = c[0]; ty = c[1];
+    }
     const ease = Math.min(1, dt * 11);
     camX += (tx - camX) * ease;
     camY += (ty - camY) * ease;
@@ -124,11 +165,18 @@
       zoom, scale
     };
     garden.draw(ctx, view, time);
-    dragonfly.update(dt, f.speed);
-    dragonfly.draw(ctx, f.x, f.y, pitch, facing, time, zoom, f.speed);
+    bugs.sort((a, b) => a.flight.state.y - b.flight.state.y);
+    for (const b of bugs) {
+      const f = b.flight.state;
+      b.dragonfly.update(dt, f.speed);
+      if (f.x < view.left - 280 || f.x > view.right + 280 ||
+          f.y < view.top - 240 || f.y > view.bottom + 240) continue;
+      b.dragonfly.draw(ctx, f.x, f.y, f.pitch, f.facing, time, zoom, f.speed);
+    }
     garden.drawFront(ctx, view, time);
     ctx.restore();
 
+    setHint(focus && zoom > 1.04 ? focus.species.name + " · " + focus.species.latin : "");
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

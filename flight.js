@@ -3,14 +3,14 @@
   "use strict";
   const { TAU, clamp, rng } = window.Util;
 
-  function create(seed) {
+  function create(seed, o) {
     const rand = rng(seed);
-    const B = { left: 470, right: 1730, top: 420, bottom: 610 };
+    const B = o.bounds, tempo = o.tempo || 1, drift = o.phase || 0;
     const f = {
-      x: 1010, y: 500, vx: 0, vy: 0,
+      x: o.x, y: o.y, vx: 0, vy: 0,
       pitch: 0, facing: 1, speed: 0,
-      mode: "hover", timer: 1.0,
-      hx: 1010, hy: 500, tx: 1010, ty: 500
+      mode: "hover", timer: o.timer,
+      hx: o.x, hy: o.y, tx: o.x, ty: o.y
     };
 
     function hover() {
@@ -18,7 +18,7 @@
       f.hy = clamp(f.y + (rand() - 0.5) * 80, B.top, B.bottom);
       f.mode = "hover";
       // Sometimes only a brief pause before the next dash.
-      f.timer = rand() < 0.34 ? 0.18 + rand() * 0.24 : 0.75 + rand() * 1.5;
+      f.timer = (rand() < 0.34 ? 0.18 + rand() * 0.24 : 0.75 + rand() * 1.5) * tempo;
     }
 
     function dart() {
@@ -30,7 +30,7 @@
       f.vx += (f.tx - f.x) / len * burst;
       f.vy += (f.ty - f.y) / len * burst;
       f.mode = "dart";
-      f.timer = 0.30 + rand() * 0.38;
+      f.timer = (0.30 + rand() * 0.38) * tempo;
     }
 
     function update(dt, time) {
@@ -44,8 +44,8 @@
         tx = f.tx; ty = f.ty; k = 14; damp = 2.4; maxSpeed = 760;
         if (Math.hypot(tx - f.x, ty - f.y) < 26) hover();
       } else {
-        tx = f.hx + Math.sin(time * 1.7 + 1.3) * 13;
-        ty = f.hy + Math.cos(time * 1.3) * 9;
+        tx = f.hx + Math.sin(time * 1.7 + 1.3 + drift) * 13;
+        ty = f.hy + Math.cos(time * 1.3 + drift) * 9;
         k = 5.5; damp = 4.8; maxSpeed = 150;
       }
 
