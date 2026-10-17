@@ -10,7 +10,7 @@
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   }
 
-  function abdomen(ctx, time, speed, zoom) {
+  function abdomen(ctx, time, speed) {
     const N = 40, top = [], bot = [], cyAt = [], hwAt = [];
     const sway = Math.sin(time * 1.8 + 0.4) * (0.5 + Math.min(1.4, speed * 0.002));
     for (let i = 0; i <= N; i++) {

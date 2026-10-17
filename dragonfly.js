@@ -70,7 +70,7 @@
 
         for (let i = 0; i < 2; i++) drawWing(ctx, i, blur, time, zoom);
         window.Body.legs(ctx, time);
-        window.Body.abdomen(ctx, time, speed, zoom);
+        window.Body.abdomen(ctx, time, speed);
         window.Body.thorax(ctx);
         window.Body.head(ctx, zoom);
         for (let i = 2; i < 4; i++) drawWing(ctx, i, blur, time, zoom);

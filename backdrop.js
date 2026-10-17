@@ -1,7 +1,7 @@
 /* Backdrop: sky, light, distant trees and the hedge line. */
 (function () {
   "use strict";
-  const { TAU, visible } = window.Util;
+  const { TAU, visible, oval } = window.Util;
   const HORIZON = 740;
   const addStops = (g, stops) => stops.forEach((s) => g.addColorStop(s[0], s[1]));
   const BLOBS = [[-0.45, 0.95, 0.62], [0.05, 1.15, 0.78], [0.45, 0.9, 0.58], [0, 0.75, 0.6]];
@@ -64,10 +64,8 @@
         ctx.fillStyle = "rgba(88,108,84,0.5)";
         ctx.fillRect(tr.x - tr.r * 0.07, tr.y - tr.r * 0.95, tr.r * 0.14, tr.r * 0.95);
         for (const b of BLOBS) {
-          ctx.beginPath();
-          ctx.ellipse(tr.x + b[0] * tr.r, tr.y - b[1] * tr.r, b[2] * tr.r, b[2] * tr.r * 0.8, 0, 0, TAU);
-          ctx.fillStyle = `rgba(94,120,92,${0.34 + tr.tone * 0.1})`;
-          ctx.fill();
+          oval(ctx, tr.x + b[0] * tr.r, tr.y - b[1] * tr.r, b[2] * tr.r, b[2] * tr.r * 0.8, 0,
+            `rgba(94,120,92,${0.34 + tr.tone * 0.1})`);
         }
       }
     }
