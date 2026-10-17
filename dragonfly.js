@@ -1,7 +1,7 @@
 /* Dragonfly: four wings rooted on the dorsal thorax, beating out of phase. */
 (function () {
   "use strict";
-  const TAU = Math.PI * 2;
+  const { TAU } = window.Util;
   const CAM_AZ = -18 * Math.PI / 180;
   const CAM_EL = -6 * Math.PI / 180;
   const cosA = Math.cos(CAM_AZ), sinA = Math.sin(CAM_AZ);

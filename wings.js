@@ -1,15 +1,23 @@
 /* Wings: clear, finely veined dragonfly wings with a faint rainbow sheen. */
 (function () {
   "use strict";
-  const TAU = Math.PI * 2;
+  const { TAU } = window.Util;
 
   // Local wing space: u runs from the root (0) to the tip (L); v is positive
   // toward the trailing edge and negative toward the leading edge.
+  // Leading-edge shape: k = where the straight edge ends (fraction of L),
+  // w = its height (fraction of W), then the curve's control and end points.
+  const SHAPE = {
+    fore: { k: 0.86, w: 0.52, cx: 0.99, cy: 0.34, ex: 1, ey: -0.02 },
+    broad: { k: 0.82, w: 0.50, cx: 0.97, cy: 0.34, ex: 0.97, ey: 0 }
+  };
+  const edgeOf = (broad) => SHAPE[broad ? "broad" : "fore"];
+
   // The straight-ish leading edge from the root to the wing's upper corner.
   function leadingEdge(ctx, L, W, broad) {
-    ctx.lineTo(L * (broad ? 0.82 : 0.86), -W * (broad ? 0.50 : 0.52));
-    ctx.quadraticCurveTo(L * (broad ? 0.97 : 0.99), -W * 0.34,
-      L * (broad ? 0.97 : 1), broad ? 0 : -W * 0.02);
+    const E = edgeOf(broad);
+    ctx.lineTo(L * E.k, -W * E.w);
+    ctx.quadraticCurveTo(L * E.cx, -W * E.cy, L * E.ex, W * E.ey);
   }
 
   function path(ctx, L, W, broad) {
@@ -35,17 +43,17 @@
 
   // Point on the leading edge, used to lay the pterostigma along it.
   function leadPoint(u, L, W, broad) {
-    const k = broad ? 0.82 : 0.86, w = broad ? 0.50 : 0.52;
-    if (u <= k) return [L * u, -W * w * (u / k)];
-    const t = (u - k) / (1 - k), a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
-    const x0 = L * k, y0 = -W * w;
-    const x1 = L * (broad ? 0.97 : 0.99), y1 = -W * 0.34;
-    const x2 = L * (broad ? 0.97 : 1), y2 = broad ? 0 : -W * 0.02;
+    const E = edgeOf(broad);
+    if (u <= E.k) return [L * u, -W * E.w * (u / E.k)];
+    const t = (u - E.k) / (1 - E.k), a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+    const x0 = L * E.k, y0 = -W * E.w;
+    const x1 = L * E.cx, y1 = -W * E.cy;
+    const x2 = L * E.ex, y2 = W * E.ey;
     return [a * x0 + b * x1 + c * x2, a * y0 + b * y1 + c * y2];
   }
 
   function draw(ctx, L, W, o) {
-    const broad = !!o.broad, a = o.alpha;
+    const broad = !!o.broad, a = o.alpha, E = edgeOf(broad);
 
     if (o.ghost) {
       path(ctx, L, W, broad);
@@ -113,7 +121,7 @@
     ctx.lineWidth = o.near ? 0.36 : 0.24;
     for (let i = 1; i <= n; i++) {
       const u = 0.10 + 0.82 * (i / (n + 1)), x = L * u;
-      const lead = -W * (broad ? 0.50 : 0.52) * (u / (broad ? 0.82 : 0.86));
+      const lead = -W * E.w * (u / E.k);
       const tr = W * trail(u, broad);
       for (let k = 1; k <= rows; k++) {
         const v = lead + (tr - lead) * (k / (rows + 1));

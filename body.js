@@ -1,8 +1,8 @@
 /* Body: dragonfly abdomen, thorax, compound eyes and legs. */
 (function () {
   "use strict";
-  const TAU = Math.PI * 2;
-  const SEG = 10;
+  const { TAU } = window.Util, SEG = 10;
+  const FAR_EYE = [34.5, -8.5, 9.4, 9.4, 0.1], NEAR_EYE = [46, -6.5, 11.4, 10.4, 0.12];
 
   function abdomen(ctx, time, speed, zoom) {
     const N = 40, top = [], bot = [], cyAt = [], hwAt = [];
@@ -110,7 +110,7 @@
     const far = ctx.createLinearGradient(27, -18, 44, 1);
     far.addColorStop(0, "#7ed0b6"); far.addColorStop(0.55, "#3d9d92");
     far.addColorStop(1, "#155a55");
-    ctx.beginPath(); ctx.ellipse(34.5, -8.5, 9.4, 9.4, 0.1, 0, TAU);
+    ctx.beginPath(); ctx.ellipse(...FAR_EYE, 0, TAU);
     ctx.fillStyle = far; ctx.fill();
     ctx.strokeStyle = "rgba(9,36,32,0.22)"; ctx.lineWidth = 0.5; ctx.stroke();
 
@@ -118,15 +118,15 @@
     const near = ctx.createRadialGradient(43, -13, 1.5, 46, -6.5, 14);
     near.addColorStop(0, "#a9e8cf"); near.addColorStop(0.32, "#63c4b0");
     near.addColorStop(0.68, "#2e8e84"); near.addColorStop(1, "#11524f");
-    ctx.beginPath(); ctx.ellipse(46, -6.5, 11.4, 10.4, 0.12, 0, TAU);
+    ctx.beginPath(); ctx.ellipse(...NEAR_EYE, 0, TAU);
     ctx.fillStyle = near; ctx.fill();
     ctx.strokeStyle = "rgba(8,34,31,0.26)"; ctx.lineWidth = 0.55; ctx.stroke();
 
     // Fine facets appear only when the camera moves in.
     if (zoom > 2.2) {
       ctx.save(); ctx.beginPath();
-      ctx.ellipse(34.5, -8.5, 9.4, 9.4, 0.1, 0, TAU);
-      ctx.ellipse(46, -6.5, 11.4, 10.4, 0.12, 0, TAU); ctx.clip();
+      ctx.ellipse(...FAR_EYE, 0, TAU);
+      ctx.ellipse(...NEAR_EYE, 0, TAU); ctx.clip();
       ctx.fillStyle = "rgba(8,52,48,0.24)";
       for (let gx = -16; gx <= 16; gx += 1.05) {
         for (let gy = -16; gy <= 16; gy += 1.05) {
@@ -139,7 +139,7 @@
 
     // Soft sheen across the near eye.
     ctx.save(); ctx.beginPath();
-    ctx.ellipse(46, -6.5, 11.4, 10.4, 0.12, 0, TAU); ctx.clip();
+    ctx.ellipse(...NEAR_EYE, 0, TAU); ctx.clip();
     const sh = ctx.createRadialGradient(49.5, -12, 1, 49.5, -12, 11);
     sh.addColorStop(0, "rgba(236,255,246,0.30)");
     sh.addColorStop(0.5, "rgba(210,255,242,0.10)");
