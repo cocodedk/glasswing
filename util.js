@@ -26,5 +26,11 @@
     ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill();
   }
 
-  window.Util = { TAU, clamp, rng, visible, disc };
+  // Filled ellipse, rotated by rot radians.
+  function oval(ctx, x, y, rx, ry, rot, fill) {
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, TAU);
+    ctx.fillStyle = fill; ctx.fill();
+  }
+
+  window.Util = { TAU, clamp, rng, visible, disc, oval };
 })();

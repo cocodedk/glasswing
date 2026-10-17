@@ -1,11 +1,7 @@
 /* Plants: seeded garden flora drawn with Canvas 2D paths. */
 (function () {
   "use strict";
-  const { TAU, disc } = window.Util;
-  const oval = (ctx, x, y, rx, ry, rot, fill) => {
-    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, TAU);
-    ctx.fillStyle = fill; ctx.fill();
-  };
+  const { TAU, disc, oval } = window.Util;
   const sway = (p, t) => Math.sin(t * 0.8 + p.phase) * 5 * p.scale;
 
   function stem(ctx, p, topX, topY, w) {

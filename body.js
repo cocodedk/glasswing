@@ -1,7 +1,7 @@
 /* Body: dragonfly abdomen, thorax, compound eyes and legs. */
 (function () {
   "use strict";
-  const { TAU } = window.Util, SEG = 10;
+  const { TAU, oval } = window.Util, SEG = 10;
   const FAR_EYE = [34.5, -8.5, 9.4, 9.4, 0.1], NEAR_EYE = [46, -6.5, 11.4, 10.4, 0.12];
 
   function abdomen(ctx, time, speed, zoom) {
@@ -96,16 +96,13 @@
     ctx.fillStyle = "rgba(30,52,14,0.62)"; ctx.fill();
     ctx.strokeStyle = "rgba(30,52,14,0.55)"; ctx.lineWidth = 0.5;
     ctx.beginPath(); ctx.moveTo(6.5, -14.6); ctx.lineTo(6.5, -12.2); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(24, -2, 5, 9, 0.1, 0, TAU);
-    ctx.fillStyle = "#7cc23d"; ctx.fill();
+    oval(ctx, 24, -2, 5, 9, 0.1, "#7cc23d");
     ctx.strokeStyle = "rgba(26,54,14,0.42)"; ctx.lineWidth = 0.7; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(-19, 1, 2.6, 7, 0, 0, TAU);
-    ctx.fillStyle = "rgba(26,52,12,0.45)"; ctx.fill();
+    oval(ctx, -19, 1, 2.6, 7, 0, "rgba(26,52,12,0.45)");
   }
   function head(ctx, zoom) {
     // Head capsule, almost hidden behind the eyes.
-    ctx.beginPath(); ctx.ellipse(39, -4, 13, 10, 0.05, 0, TAU);
-    ctx.fillStyle = "#2b441c"; ctx.fill();
+    oval(ctx, 39, -4, 13, 10, 0.05, "#2b441c");
     // Far compound eye.
     const far = ctx.createLinearGradient(27, -18, 44, 1);
     far.addColorStop(0, "#7ed0b6"); far.addColorStop(0.55, "#3d9d92");
