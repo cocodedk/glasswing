@@ -1,6 +1,7 @@
 /* Abdomen from above: ten rounded segments, a swollen S2-S3, a waist, a tapering tube, a thin dorsal stripe and bow marks at the joints. */
 (function () {
   "use strict";
+  const { polyPath, hairs } = window.Util;
   const A0 = -62, A1 = 112, LEN = A1 - A0; // starts inside the back of the thorax
   const N = 200;                            // 20 samples per segment
   const bump = (t, c, w) => Math.exp(-((t - c) * (t - c)) / (2 * w * w));
@@ -31,17 +32,11 @@
     return { ox, oy, pts, hairs };
   }
 
-  function closed(ctx, pts) {
-    ctx.beginPath();
-    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
-    ctx.closePath();
-  }
-
   function draw(ctx, a, v) {
     const { ox, oy } = a, px = 1 / v.scale;
     const g = ctx.createLinearGradient(ox - 7, 0, ox + 7, 0);
     g.addColorStop(0, "#1d97c6"); g.addColorStop(0.5, "#57d4f1"); g.addColorStop(1, "#228eb8");
-    closed(ctx, a.pts);
+    polyPath(ctx, a.pts);
     ctx.fillStyle = g; ctx.fill();
     // Curved joint sutures that bow with the body.
     ctx.beginPath();
@@ -70,16 +65,7 @@
       ctx.quadraticCurveTo(ox + s * 2.6, A1 + oy + 5, ox + s * 3.4, A1 + oy + 11);
     }
     ctx.strokeStyle = "#101614"; ctx.lineWidth = px * 1.6; ctx.lineCap = "round"; ctx.stroke();
-    if (v.scale > 25) hairDraw(ctx, a, v, px);
-  }
-
-  function hairDraw(ctx, a, v, px) {
-    ctx.beginPath();
-    for (const h of a.hairs) {
-      if (h[0] < v.left || h[0] > v.right || h[1] < v.top || h[1] > v.bottom) continue;
-      ctx.moveTo(h[0], h[1]); ctx.lineTo(h[0] + h[2], h[1] + h[3]);
-    }
-    ctx.strokeStyle = "rgba(240,255,200,0.5)"; ctx.lineWidth = px * 0.8; ctx.stroke();
+    if (v.scale > 25) hairs(ctx, a.hairs, v, px, "rgba(240,255,200,0.5)");
   }
 
   window.TopAbdomen = { create, draw };

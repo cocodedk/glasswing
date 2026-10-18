@@ -32,5 +32,22 @@
     ctx.fillStyle = fill; ctx.fill();
   }
 
-  window.Util = { TAU, clamp, rng, visible, disc, oval };
+  // Traces a polyline of [x, y] points; begin=false appends to the current path.
+  function polyPath(ctx, pts, close = true, begin = true) {
+    if (begin) ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    if (close) ctx.closePath();
+  }
+
+  // Strokes short [x, y, dx, dy] hair segments that lie in the view.
+  function hairs(ctx, list, v, px, color) {
+    ctx.beginPath();
+    for (const h of list) {
+      if (h[0] < v.left || h[0] > v.right || h[1] < v.top || h[1] > v.bottom) continue;
+      ctx.moveTo(h[0], h[1]); ctx.lineTo(h[0] + h[2], h[1] + h[3]);
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = px * 0.8; ctx.stroke();
+  }
+
+  window.Util = { TAU, clamp, rng, visible, disc, oval, polyPath, hairs };
 })();

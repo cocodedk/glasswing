@@ -1,7 +1,7 @@
 /* Thorax from above: an elongated rounded box with mid-dorsal and humeral stripes and fine hairs when zoomed. */
 (function () {
   "use strict";
-  const { rng, TAU } = window.Util;
+  const { rng, TAU, polyPath, hairs } = window.Util;
   const CY = -92, RX = 19, RY = 36, EXP = 2.6; // superellipse centre and radii, relative to origin
   const N = 72;
 
@@ -31,9 +31,9 @@
     const { ox } = b, cy = b.oy + CY, px = 1 / v.scale;
     const g = ctx.createRadialGradient(ox - 5, cy - 12, 2, ox, cy, 42);
     g.addColorStop(0, "#c3e86a"); g.addColorStop(0.45, "#9bd84c"); g.addColorStop(1, "#4c9227");
-    fillPoly(ctx, b.pts, g);
-    ctx.strokeStyle = "rgba(30,52,14,0.55)"; ctx.lineWidth = px * 1.4;
-    closed(ctx, b.pts); ctx.stroke();
+    polyPath(ctx, b.pts);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = "rgba(30,52,14,0.55)"; ctx.lineWidth = px * 1.4; ctx.stroke();
     // Mid-dorsal line and oblique sutures.
     ctx.beginPath(); ctx.moveTo(ox, cy - RY + 4); ctx.lineTo(ox, cy + RY * 0.8);
     for (const s of [-1, 1]) { ctx.moveTo(ox + s * 6, cy - 22); ctx.lineTo(ox + s * 13, cy + 8); }
@@ -45,27 +45,7 @@
       ctx.quadraticCurveTo(ox + s * 9, cy, ox + s * 7, cy + 24);
     }
     ctx.strokeStyle = "rgba(232,255,176,0.42)"; ctx.lineWidth = px * 2.2; ctx.stroke();
-    if (v.scale > 25) hairDraw(ctx, b, v, px);
-  }
-
-  function fillPoly(ctx, pts, fill) {
-    closed(ctx, pts);
-    ctx.fillStyle = fill; ctx.fill();
-  }
-
-  function closed(ctx, pts) {
-    ctx.beginPath();
-    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
-    ctx.closePath();
-  }
-
-  function hairDraw(ctx, b, v, px) {
-    ctx.beginPath();
-    for (const h of b.hairs) {
-      if (h[0] < v.left || h[0] > v.right || h[1] < v.top || h[1] > v.bottom) continue;
-      ctx.moveTo(h[0], h[1]); ctx.lineTo(h[0] + h[2], h[1] + h[3]);
-    }
-    ctx.strokeStyle = "rgba(240,255,200,0.55)"; ctx.lineWidth = px * 0.8; ctx.stroke();
+    if (v.scale > 25) hairs(ctx, b.hairs, v, px, "rgba(240,255,200,0.55)");
   }
 
   window.TopBody = { create, draw };

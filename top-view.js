@@ -44,20 +44,26 @@
       v.scale = v.fit * v.zoom;
       v.cx = wx - (sx - v.W / 2) / v.scale;
       v.cy = wy - (sy - v.H / 2) / v.scale;
-      setScale();
-      draw();
+      schedule();
     }
 
     function panBy(dx, dy) {
       v.cx -= dx / v.scale; v.cy -= dy / v.scale;
-      setScale();
-      draw();
+      schedule();
     }
 
     function reset() {
       v.zoom = 1; v.cx = WORLD_W / 2; v.cy = WORLD_H / 2;
+      schedule();
+    }
+
+    // Input only moves the camera; one redraw per frame however many events arrive.
+    let pending = false;
+    function schedule() {
       setScale();
-      draw();
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; draw(); });
     }
 
     function gesture() {

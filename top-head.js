@@ -75,5 +75,5 @@
     ctx.strokeStyle = "rgba(5,28,24,0.62)"; ctx.lineWidth = px * 1.3; ctx.stroke();
   }
 
-  window.TopHead = { draw };
+  window.TopHead = { draw, EYE_Y };
 })();

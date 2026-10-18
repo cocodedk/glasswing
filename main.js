@@ -12,7 +12,7 @@
   const hint = document.querySelector(".hint");
   const baseHint = hint.textContent;
 
-  const MIN_ZOOM = 1, WORLD_HEIGHT = 1100;
+  const WORLD_HEIGHT = 1100;
   let maxZoom = 5;
   let width = 0, height = 0, dpr = 1;
   let zoom = 1, targetZoom = 1;
@@ -25,16 +25,16 @@
     height = window.innerHeight;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    canvas.style.touchAction = "none";
     // Keep a whole insect in frame on narrow screens.
     maxZoom = Math.max(1, Math.min(5, (width * WORLD_HEIGHT) / (height * 290)));
     targetZoom = Math.min(targetZoom, maxZoom);
     zoom = Math.min(zoom, maxZoom);
   }
+  canvas.style.touchAction = "none";
   window.addEventListener("resize", resize);
   resize();
 
-  const clampZoom = (z) => Math.max(MIN_ZOOM, Math.min(maxZoom, z));
+  const clampZoom = (z) => window.Util.clamp(z, 1, maxZoom);
   function used() { usedOnce = true; }
   function zoomBy(f) { targetZoom = clampZoom(targetZoom * f); used(); }
 

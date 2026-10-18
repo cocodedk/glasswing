@@ -31,7 +31,7 @@
         eye: { rx: 16.2, ry: 14.8, rot: -0.09, contact: 0.94 },
         facet: "rgba(5,42,38,0.26)",
         sheen: ["rgba(236,255,246,0.32)", "rgba(210,255,242,0.10)", "rgba(210,255,242,0)"],
-        seam: "rgba(5,28,24,0.62)", seamStyle: "long",
+        seam: "rgba(5,28,24,0.62)",
         face: ["#a9cc4a", "#d3dc86"], clypeus: "#d7df98",
         labrum: "#46501f", antenna: "#141a11"
       },
@@ -75,7 +75,7 @@
         eye: { rx: 15.7, ry: 14.3, rot: -0.08, contact: 0.55 },
         facet: "rgba(48,14,9,0.28)",
         sheen: ["rgba(255,228,200,0.30)", "rgba(255,214,180,0.09)", "rgba(255,214,180,0)"],
-        seam: "rgba(38,10,6,0.62)", seamStyle: "moderate",
+        seam: "rgba(38,10,6,0.62)",
         face: ["#c9a24a", "#e0c97c"], clypeus: "#e6d79a",
         labrum: "#4a3a1a", antenna: "#1c130c"
       },
@@ -118,7 +118,7 @@
         eye: { rx: 16.0, ry: 14.6, rot: -0.10, contact: 0.0 },
         facet: "rgba(10,58,14,0.27)",
         sheen: ["rgba(240,255,220,0.30)", "rgba(220,255,200,0.09)", "rgba(220,255,200,0)"],
-        seam: "rgba(6,30,8,0.72)", seamStyle: "point",
+        seam: "rgba(6,30,8,0.72)",
         face: ["#1c1d17", "#34352a"], clypeus: "#d8c65a",
         labrum: "#10110d", antenna: "#0b0c08"
       },

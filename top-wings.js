@@ -1,7 +1,7 @@
 /* Wings seen from above (Anax-like): narrow petiole-like root, straight costa, a rounded anal lobe on the hindwing, veins, mesh of cross-veins. */
 (function () {
   "use strict";
-  const { rng, TAU } = window.Util;
+  const { rng, TAU, polyPath } = window.Util;
   // Smooth chord profile: rises from a narrow root to cmax at p, then closes to a rounded tip.
   const chord = (u, root, cmax, p) => (u < p
     ? root + (cmax - root) * Math.sin((Math.PI / 2) * (u / p))
@@ -73,12 +73,6 @@
     };
   }
 
-  function path(ctx, pts, close) {
-    ctx.beginPath();
-    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
-    if (close) ctx.closePath();
-  }
-
   const onScreen = (v, q) =>
     Math.max(q[0], q[2]) >= v.left && Math.min(q[0], q[2]) <= v.right &&
     Math.max(q[1], q[3]) >= v.top && Math.min(q[1], q[3]) <= v.bottom;
@@ -98,30 +92,30 @@
     const b = w.box;
     if (b[2] < v.left || b[0] > v.right || b[3] < v.top || b[1] > v.bottom) return;
     const px = 1 / v.scale; // one CSS pixel in world units
-    path(ctx, w.outline, true);
+    polyPath(ctx, w.outline, true);
     ctx.fillStyle = "rgba(230,245,250,0.1)"; ctx.fill();
     // Faint amber flush fading out from the root, clipped to the wing.
     const [ax, ay, ar] = w.amber, g = ctx.createRadialGradient(ax, ay, 0, ax, ay, ar);
     g.addColorStop(0, "rgba(220,150,50,0.32)"); g.addColorStop(1, "rgba(220,150,50,0)");
-    ctx.save(); path(ctx, w.outline, true); ctx.clip();
+    ctx.save(); polyPath(ctx, w.outline, true); ctx.clip();
     ctx.fillStyle = g; ctx.fillRect(ax - ar, ay - ar, 2 * ar, 2 * ar); ctx.restore();
     // Cells smaller than ~3 px are left out so the wing stays clear.
     ctx.strokeStyle = "rgba(70,74,70,0.35)"; ctx.lineWidth = px * 0.5;
     strokeSegs(ctx, w.cross, v, 3);
     ctx.strokeStyle = "rgba(60,62,60,0.55)"; ctx.lineWidth = px * 0.8;
     strokeSegs(ctx, w.veins, v, 0);
-    path(ctx, w.tri, true);
+    polyPath(ctx, w.tri, true);
     ctx.fillStyle = "rgba(120,96,50,0.25)"; ctx.fill();
     ctx.strokeStyle = "rgba(60,56,40,0.6)"; ctx.lineWidth = px * 0.7; ctx.stroke();
     ctx.strokeStyle = "rgba(70,56,30,0.7)"; ctx.lineWidth = px * 1.6;
-    path(ctx, w.costa, false); ctx.stroke();
+    polyPath(ctx, w.costa, false); ctx.stroke();
     if (w.ptero) {
-      path(ctx, w.ptero, true);
+      polyPath(ctx, w.ptero, true);
       ctx.fillStyle = "rgba(176,132,62,0.9)"; ctx.fill();
     }
     ctx.beginPath(); ctx.arc(w.nodus[0], w.nodus[1], px * 2, 0, TAU);
     ctx.fillStyle = "#3b3a36"; ctx.fill();
-    path(ctx, w.outline, true);
+    polyPath(ctx, w.outline, true);
     ctx.strokeStyle = "rgba(60,64,60,0.5)"; ctx.lineWidth = px * 0.9; ctx.stroke();
   }
 

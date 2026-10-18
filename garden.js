@@ -13,7 +13,7 @@
       const depth = clamp((y - HORIZON) / 380, 0, 1);
       plants.push({
         type, x, y, h, scale: 0.8 + rand() * 0.5,
-        lean: lean * (0.5 + rand()), phase: rand() * TAU, tone, depth,
+        lean: lean * (0.5 + rand()), phase: rand() * TAU, tone,
         green: `hsl(${94 + tone * 26}, ${24 + tone * 16}%, ${32 + (1 - depth) * 9 + tone * 7}%)`,
         green2: `hsl(${88 + tone * 30}, ${22 + tone * 12}%, ${41 + (1 - depth) * 9 + tone * 8}%)`
       });
