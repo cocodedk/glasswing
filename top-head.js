@@ -2,7 +2,8 @@
 (function () {
   "use strict";
   const { TAU } = window.Util;
-  const EYE_RX = 12, EYE_RY = 15, EYE_X = 12, EYE_Y = -152;
+  const EYE_RX = 15, EYE_RY = 15, EYE_X = 11, EYE_Y = -144; // the eyes overlap and meet along a seam on top
+  const SEAM = EYE_RY * Math.sqrt(1 - Math.pow(EYE_X / EYE_RX, 2)); // half-length of that seam
   const SQ3 = Math.sqrt(3);
 
   function hexPath(ctx, x, y, r) {
@@ -51,18 +52,20 @@
 
   function draw(ctx, ox, oy, v) {
     const px = 1 / v.scale;
-    // Occiput behind the eyes.
+    // Narrow neck and occiput; the eyes hide the neck.
+    ctx.beginPath(); ctx.ellipse(ox, oy - 132, 9, 7, 0, 0, TAU);
+    ctx.fillStyle = "#1a3b31"; ctx.fill();
     ctx.beginPath(); ctx.ellipse(ox, oy - 136, 14, 6, 0, 0, TAU);
     ctx.fillStyle = "#1a3b31"; ctx.fill();
+    // Small frons at the front, tucked under the eyes so only a crescent shows.
+    ctx.beginPath(); ctx.ellipse(ox, oy - 157, 6.5, 4.5, 0, 0, TAU);
+    ctx.fillStyle = "#d3dc86"; ctx.fill();
+    ctx.strokeStyle = "rgba(46,48,20,0.5)"; ctx.lineWidth = px * 0.8; ctx.stroke();
     for (const s of [-1, 1]) eye(ctx, ox + s * EYE_X, oy + EYE_Y, v);
     // Seam where the eyes meet on top of the head.
     ctx.beginPath();
-    ctx.moveTo(ox, oy + EYE_Y - EYE_RY + 1); ctx.lineTo(ox, oy + EYE_Y + EYE_RY - 1);
+    ctx.moveTo(ox, oy + EYE_Y - SEAM); ctx.lineTo(ox, oy + EYE_Y + SEAM);
     ctx.strokeStyle = "rgba(5,28,24,0.62)"; ctx.lineWidth = px * 1.3; ctx.stroke();
-    // Small frons at the very front.
-    ctx.beginPath(); ctx.ellipse(ox, oy - 166, 5.5, 4.5, 0, 0, TAU);
-    ctx.fillStyle = "#d3dc86"; ctx.fill();
-    ctx.strokeStyle = "rgba(46,48,20,0.5)"; ctx.lineWidth = px * 0.8; ctx.stroke();
   }
 
   window.TopHead = { draw };

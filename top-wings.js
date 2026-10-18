@@ -1,25 +1,30 @@
-/* Wings seen from above: outline, longitudinal veins, cross-veins, nodus, pterostigma and amber base. */
+/* Wings seen from above (Anax-like): narrow petiole-like root, straight costa, a rounded anal lobe on the hindwing, veins, mesh of cross-veins. */
 (function () {
   "use strict";
   const { rng, TAU } = window.Util;
-  const bump = (u, c, w) => Math.exp(-((u - c) * (u - c)) / (2 * w * w));
-  const taper = (u) => Math.pow(Math.max(0, 1 - u), 0.45);
-  // Fractions across the chord (0 = leading edge, 1 = trailing edge).
-  const VEINS = [0.08, 0.2, 0.36, 0.52, 0.68, 0.84];
+  // Smooth chord profile: rises from a narrow root to cmax at p, then closes to a rounded tip.
+  const chord = (u, root, cmax, p) => (u < p
+    ? root + (cmax - root) * Math.sin((Math.PI / 2) * (u / p))
+    : cmax * Math.sqrt(Math.max(0, 1 - Math.pow((u - p) / (1 - p), 3))));
+  const VEINS = [0.12, 0.25, 0.45, 0.7, 0.88]; // chord fractions of the longitudinal veins (0 = costa)
+  const N = 64;
+
   const SHAPE = {
-    // Span is about 1.5x body length; forewing chord is about 1/5 of its length.
+    // Forewing: narrow root, near-straight costa, max chord ~1/5 of length, rounded tip.
     fore: {
-      len: 200, sweep: -0.13, root: [22, -102],
-      lead: (u) => (3 + 15 * bump(u, 0.42, 0.3)) * taper(u),
-      trail: (u) => (2 + 8 * bump(u, 0.5, 0.3)) * taper(u)
+      len: 200, sweep: -0.1, root: [14, -96],
+      lead: (u) => 0.12 * chord(u, 9, 40, 0.42),
+      trail: (u) => 0.88 * chord(u, 9, 40, 0.42),
+      ptero: [0.84, 0.92]
     },
+    // Hindwing: broader, with a large rounded anal lobe bulging back toward the abdomen.
     hind: {
-      len: 194, sweep: 0.07, root: [20, -74],
-      lead: (u) => (3 + 16 * bump(u, 0.36, 0.28)) * taper(u),
-      trail: (u) => (5 + 12 * bump(u, 0.5, 0.3) + 5 * bump(u, 0.06, 0.07)) * taper(u)
+      len: 188, sweep: 0.08, root: [12, -70],
+      lead: (u) => 0.1 * chord(u, 12, 46, 0.35),
+      trail: (u) => 0.9 * chord(u, 12, 46, 0.35) + 22 * Math.exp(-Math.pow((u - 0.13) / 0.09, 2)),
+      ptero: [0.84, 0.91]
     }
   };
-  const N = 48, M = 56;
 
   // Builds one wing. side is +1 (right) or -1 (left); kind is "fore" or "hind".
   function build(side, kind, ox, oy) {
@@ -36,11 +41,7 @@
     const outline = [];
     for (let i = 0; i <= N; i++) outline.push(at(i / N, 0));
     for (let i = N; i >= 0; i--) outline.push(at(i / N, 1));
-    const amber = [];
-    for (let i = 0; i <= 12; i++) amber.push(at(0.22 * i / 12, 0));
-    for (let i = 12; i >= 0; i--) amber.push(at(0.22 * i / 12, 1));
-    const ptero = [at(0.9, 0), at(0.97, 0), at(0.97, 0.07), at(0.9, 0.07)];
-
+    const amber = [bx, by, 0.14 * sh.len]; // root point and radius of the amber flush
     const veins = [];
     for (const f of VEINS) {
       for (let i = 0; i < N; i++) {
@@ -48,25 +49,27 @@
         veins.push([a[0], a[1], b[0], b[1]]);
       }
     }
+    // Mesh of cross-veins; cells get larger toward the trailing edge.
     const rows = [0, ...VEINS, 1];
     const r = rng(side * 31 + (kind === "fore" ? 7 : 13));
-    const clampU = (u) => Math.min(1, Math.max(0, u));
     const cross = [];
-    for (let k = 0; k < M; k++) {
-      const u = (k + 0.5) / M;
-      for (let i = 0; i + 1 < rows.length; i++) {
-        if (i > 0 && r() < 0.12) continue; // thin the cells, keep the costal row dense
-        const a = at(clampU(u + (r() - 0.5) / M), rows[i]);
-        const b = at(clampU(u + (r() - 0.5) / M), rows[i + 1]);
+    for (let i = 0; i + 1 < rows.length; i++) {
+      const f = (rows[i] + rows[i + 1]) / 2, step = 0.02 + 0.03 * f;
+      for (let u = 0.04; u < 0.97; u += step) {
+        const j = (r() - 0.5) * step * 0.4;
+        const a = at(u + j, rows[i]), b = at(u + j, rows[i + 1]);
         cross.push([a[0], a[1], b[0], b[1]]);
       }
     }
+    // Small triangle cell near the base, between costa and radius.
+    const tri = [at(0.06, 0.02), at(0.17, 0.12), at(0.08, 0.2)];
+    const ptero = sh.ptero ? [at(sh.ptero[0], 0), at(sh.ptero[1], 0), at(sh.ptero[1], 0.07), at(sh.ptero[0], 0.07)] : null;
     const xs = outline.map((p) => p[0]), ys = outline.map((p) => p[1]);
     const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     return {
-      outline, amber, ptero, veins, cross, box,
+      outline, amber, veins, cross, tri, ptero, box,
       costa: outline.slice(0, N + 1),
-      nodus: at(0.5, 0.02)
+      nodus: at(0.45, 0)
     };
   }
 
@@ -91,33 +94,36 @@
     ctx.stroke();
   }
 
-  function silhouette(ctx, w, color) {
-    path(ctx, w.outline, true);
-    ctx.fillStyle = color; ctx.fill();
-  }
-
   function draw(ctx, w, v) {
     const b = w.box;
     if (b[2] < v.left || b[0] > v.right || b[3] < v.top || b[1] > v.bottom) return;
     const px = 1 / v.scale; // one CSS pixel in world units
     path(ctx, w.outline, true);
     ctx.fillStyle = "rgba(230,245,250,0.1)"; ctx.fill();
-    path(ctx, w.amber, true);
-    ctx.fillStyle = "rgba(230,160,50,0.2)"; ctx.fill();
+    // Faint amber flush fading out from the root, clipped to the wing.
+    const [ax, ay, ar] = w.amber, g = ctx.createRadialGradient(ax, ay, 0, ax, ay, ar);
+    g.addColorStop(0, "rgba(220,150,50,0.32)"); g.addColorStop(1, "rgba(220,150,50,0)");
+    ctx.save(); path(ctx, w.outline, true); ctx.clip();
+    ctx.fillStyle = g; ctx.fillRect(ax - ar, ay - ar, 2 * ar, 2 * ar); ctx.restore();
     // Cells smaller than ~3 px are left out so the wing stays clear.
     ctx.strokeStyle = "rgba(70,74,70,0.35)"; ctx.lineWidth = px * 0.5;
     strokeSegs(ctx, w.cross, v, 3);
     ctx.strokeStyle = "rgba(60,62,60,0.55)"; ctx.lineWidth = px * 0.8;
     strokeSegs(ctx, w.veins, v, 0);
+    path(ctx, w.tri, true);
+    ctx.fillStyle = "rgba(120,96,50,0.25)"; ctx.fill();
+    ctx.strokeStyle = "rgba(60,56,40,0.6)"; ctx.lineWidth = px * 0.7; ctx.stroke();
     ctx.strokeStyle = "rgba(70,56,30,0.7)"; ctx.lineWidth = px * 1.6;
     path(ctx, w.costa, false); ctx.stroke();
-    path(ctx, w.ptero, true);
-    ctx.fillStyle = "rgba(176,132,62,0.9)"; ctx.fill();
+    if (w.ptero) {
+      path(ctx, w.ptero, true);
+      ctx.fillStyle = "rgba(176,132,62,0.9)"; ctx.fill();
+    }
     ctx.beginPath(); ctx.arc(w.nodus[0], w.nodus[1], px * 2, 0, TAU);
     ctx.fillStyle = "#3b3a36"; ctx.fill();
     path(ctx, w.outline, true);
     ctx.strokeStyle = "rgba(60,64,60,0.5)"; ctx.lineWidth = px * 0.9; ctx.stroke();
   }
 
-  window.TopWings = { build, draw, silhouette };
+  window.TopWings = { build, draw };
 })();
