@@ -61,7 +61,14 @@
     ctx.beginPath(); ctx.ellipse(ox, oy - 157, 6.5, 4.5, 0, 0, TAU);
     ctx.fillStyle = "#d3dc86"; ctx.fill();
     ctx.strokeStyle = "rgba(46,48,20,0.5)"; ctx.lineWidth = px * 0.8; ctx.stroke();
-    for (const s of [-1, 1]) eye(ctx, ox + s * EYE_X, oy + EYE_Y, v);
+    // Each eye is clipped to its own side of the midline, so the two meet along a straight seam
+    // instead of one globe overlapping the other.
+    for (const s of [-1, 1]) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(s < 0 ? ox - 40 : ox, oy + EYE_Y - 40, 40, 80); ctx.clip();
+      eye(ctx, ox + s * EYE_X, oy + EYE_Y, v);
+      ctx.restore();
+    }
     // Seam where the eyes meet on top of the head.
     ctx.beginPath();
     ctx.moveTo(ox, oy + EYE_Y - SEAM); ctx.lineTo(ox, oy + EYE_Y + SEAM);
