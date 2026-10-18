@@ -1,0 +1,20 @@
+# Glasswing
+
+> Glasswing is a small interactive garden scene in the browser. Dragonflies fly
+> through tall reeds, and the viewer can zoom in on one of them. It is a static
+> HTML and canvas page with plain JavaScript and no build step.
+
+Source: https://github.com/cocodedk/glasswing (MIT license)
+
+## Site
+
+- [Glasswing](https://glasswing.cocode.dk/): the garden scene (index.html)
+- [Top-down view](https://glasswing.cocode.dk/top.html): a top-down view of the same scene that can be zoomed
+
+## Code
+
+- index.html: page, metadata and script order
+- styles.css: layout and overlay styles
+- main.js: loop, input and zoom
+- garden.js, plants.js, backdrop.js: the scene
+- dragonfly.js, body.js, wings.js, eye.js, head.js, flight.js, species.js: the insect

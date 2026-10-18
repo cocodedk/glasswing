@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Top view — Emperor dragonfly</title>
+  <meta name="description" content="An Emperor dragonfly seen from above, resting over a garden. Zoom in close on its wings and eyes.">
+  <meta name="theme-color" content="#6e8c4f">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="top.css">
+</head>
+<body>
+  <main>
+    <canvas id="top-scene" role="img" aria-label="An Emperor dragonfly seen from above, resting over a garden"></canvas>
+    <nav class="back"><a href="index.html">← Back to the garden</a></nav>
+    <p class="hint">Scroll, pinch or drag to explore · + / − to zoom · 0 to reset</p>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+      <span id="zoom-level" aria-live="polite">×1.0</span>
+      <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+    </div>
+  </main>
+  <script src="util.js"></script>
+  <script src="top-garden.js"></script>
+  <script src="top-wings.js"></script>
+  <script src="top-body.js"></script>
+  <script src="top-head.js"></script>
+  <script src="top-dragonfly.js"></script>
+  <script src="top-view.js"></script>
+  <script src="top-main.js"></script>
+</body>
+</html>
