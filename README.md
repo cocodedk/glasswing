@@ -12,6 +12,7 @@ with no build step and no external dependencies.
 ## Features
 - Dragonflies that fly around a garden of reeds and plants
 - Zoom in on a dragonfly with scroll, pinch, or the + and − buttons
+- An "About Glasswing" panel (top left, closed by default) with a plain-text description, so the page has readable text without JavaScript
 - A single page: no install, no network calls, no tracking
 
 ## Run Locally
@@ -41,8 +42,8 @@ sh scripts/install-hooks.sh
 ## Architecture
 
 ```
-index.html       page, metadata, script order
-styles.css       layout and overlay styles
+index.html       page, metadata, About text, script order
+styles.css       layout, overlay and About panel styles
 main.js          loop, input, zoom
 garden.js        garden composition
 plants.js        reeds and plants
