@@ -4,7 +4,7 @@
 > through tall reeds, and the viewer can zoom in on one of them. It is a static
 > HTML and canvas page with plain JavaScript and no build step.
 
-Source: https://github.com/cocodedk/glasswing (MIT license)
+Source: https://github.com/cocodedk/glasswing (MITNC-1.0 license)
 
 ## Site
 
