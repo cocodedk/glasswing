@@ -74,4 +74,4 @@ design/          og-image.html, the source of og.png
 
 ## License
 
-MIT | © 2026 cocodedk (bb@cocode.dk)
+MITNC-1.0 | © 2026 cocodedk (bb@cocode.dk)
